@@ -1,0 +1,679 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _kLocaleStorageKey = '__locale_key__';
+
+class FFLocalizations {
+  FFLocalizations(this.locale);
+
+  final Locale locale;
+
+  static FFLocalizations of(BuildContext context) =>
+      Localizations.of<FFLocalizations>(context, FFLocalizations)!;
+
+  static List<String> languages() =>
+      ['en', 'hi', 'af', 'th', 'id', 'pt', 'bn', 'tl'];
+
+  static late SharedPreferences _prefs;
+  static Future initialize() async =>
+      _prefs = await SharedPreferences.getInstance();
+  static Future storeLocale(String locale) =>
+      _prefs.setString(_kLocaleStorageKey, locale);
+  static Locale? getStoredLocale() {
+    final locale = _prefs.getString(_kLocaleStorageKey);
+    return locale != null && locale.isNotEmpty ? createLocale(locale) : null;
+  }
+
+  String get languageCode => locale.toString();
+  String? get languageShortCode =>
+      _languagesWithShortCode.contains(locale.toString())
+          ? '${locale.toString()}_short'
+          : null;
+  int get languageIndex => languages().contains(languageCode)
+      ? languages().indexOf(languageCode)
+      : 0;
+
+  String getText(String key) =>
+      (kTranslationsMap[key] ?? {})[locale.toString()] ?? '';
+
+  String getVariableText({
+    String? enText = '',
+    String? hiText = '',
+    String? afText = '',
+    String? thText = '',
+    String? idText = '',
+    String? ptText = '',
+    String? bnText = '',
+    String? tlText = '',
+  }) =>
+      [
+        enText,
+        hiText,
+        afText,
+        thText,
+        idText,
+        ptText,
+        bnText,
+        tlText
+      ][languageIndex] ??
+      '';
+
+  static const Set<String> _languagesWithShortCode = {
+    'ar',
+    'az',
+    'ca',
+    'cs',
+    'da',
+    'de',
+    'dv',
+    'en',
+    'es',
+    'et',
+    'fi',
+    'fr',
+    'gr',
+    'he',
+    'hi',
+    'hu',
+    'it',
+    'km',
+    'ku',
+    'mn',
+    'ms',
+    'no',
+    'pt',
+    'ro',
+    'ru',
+    'rw',
+    'sv',
+    'th',
+    'uk',
+    'vi',
+  };
+}
+
+/// Used if the locale is not supported by GlobalMaterialLocalizations.
+class FallbackMaterialLocalizationDelegate
+    extends LocalizationsDelegate<MaterialLocalizations> {
+  const FallbackMaterialLocalizationDelegate();
+
+  @override
+  bool isSupported(Locale locale) => _isSupportedLocale(locale);
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) async =>
+      SynchronousFuture<MaterialLocalizations>(
+        const DefaultMaterialLocalizations(),
+      );
+
+  @override
+  bool shouldReload(FallbackMaterialLocalizationDelegate old) => false;
+}
+
+/// Used if the locale is not supported by GlobalCupertinoLocalizations.
+class FallbackCupertinoLocalizationDelegate
+    extends LocalizationsDelegate<CupertinoLocalizations> {
+  const FallbackCupertinoLocalizationDelegate();
+
+  @override
+  bool isSupported(Locale locale) => _isSupportedLocale(locale);
+
+  @override
+  Future<CupertinoLocalizations> load(Locale locale) =>
+      SynchronousFuture<CupertinoLocalizations>(
+        const DefaultCupertinoLocalizations(),
+      );
+
+  @override
+  bool shouldReload(FallbackCupertinoLocalizationDelegate old) => false;
+}
+
+class FFLocalizationsDelegate extends LocalizationsDelegate<FFLocalizations> {
+  const FFLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => _isSupportedLocale(locale);
+
+  @override
+  Future<FFLocalizations> load(Locale locale) =>
+      SynchronousFuture<FFLocalizations>(FFLocalizations(locale));
+
+  @override
+  bool shouldReload(FFLocalizationsDelegate old) => false;
+}
+
+Locale createLocale(String language) => language.contains('_')
+    ? Locale.fromSubtags(
+        languageCode: language.split('_').first,
+        scriptCode: language.split('_').last,
+      )
+    : Locale(language);
+
+bool _isSupportedLocale(Locale locale) {
+  final language = locale.toString();
+  return FFLocalizations.languages().contains(
+    language.endsWith('_')
+        ? language.substring(0, language.length - 1)
+        : language,
+  );
+}
+
+final kTranslationsMap = <Map<String, Map<String, String>>>[
+  // LanguageSelection
+  {
+    'p7fwtci5': {
+      'en': 'Choose language',
+      'af': 'Kies taal',
+      'bn': 'ভাষা নির্বাচন করুন',
+      'hi': 'भाषा चुनें',
+      'id': 'Pilih bahasa',
+      'pt': 'Escolher idioma',
+      'th': 'เลือกภาษา',
+      'tl': 'Pumili ng wika',
+    },
+    'bsvdrr8i': {
+      'en': 'English',
+      'af': 'Engels',
+      'bn': 'ইংরেজি',
+      'hi': 'अंग्रेज़ी',
+      'id': 'Inggris',
+      'pt': 'Inglês',
+      'th': 'อังกฤษ',
+      'tl': 'Ingles',
+    },
+    'kdl83xt1': {
+      'en': 'Hindi',
+      'af': 'Hindi',
+      'bn': 'হিন্দি',
+      'hi': 'हिन्दी',
+      'id': 'Hindi',
+      'pt': 'Híndi',
+      'th': 'ฮินดี',
+      'tl': 'Hindi',
+    },
+    'wanxzu9q': {
+      'en': 'Afrikaans',
+      'af': 'Afrikaans',
+      'bn': 'আফ্রিকান্স',
+      'hi': 'अफ़्रीकी',
+      'id': 'Afrikaans',
+      'pt': 'Africâner',
+      'th': 'แอฟริกัน',
+      'tl': 'Afrikaans',
+    },
+    'vygnq9bb': {
+      'en': 'Indonesian',
+      'af': 'Indonesies',
+      'bn': 'ইন্দোনেশীয়',
+      'hi': 'इंडोनेशियाई',
+      'id': 'Indonesia',
+      'pt': 'Indonésio',
+      'th': 'อินโดนีเซีย',
+      'tl': 'Indonesian',
+    },
+    'zdv0pdy0': {
+      'en': 'Portuguese',
+      'af': 'Portugees',
+      'bn': 'পর্তুগিজ',
+      'hi': 'पुर्तगाली',
+      'id': 'Portugis',
+      'pt': 'Português',
+      'th': 'โปรตุเกส',
+      'tl': 'Portuguese',
+    },
+    '4fe95jr5': {
+      'en': 'Thai',
+      'af': 'Thai',
+      'bn': 'থাই',
+      'hi': 'थाई',
+      'id': 'Thailand',
+      'pt': 'Tailandês',
+      'th': 'ไทย',
+      'tl': 'Thai',
+    },
+    'xhdt8d5h': {
+      'en': 'Bengali',
+      'af': 'Thai',
+      'bn': 'বাংলা',
+      'hi': 'थाई',
+      'id': 'Thailand',
+      'pt': 'Tailandês',
+      'th': 'ไทย',
+      'tl': 'Bengali',
+    },
+    'tbeac7ty': {
+      'en': 'Tagalog',
+      'af': 'Thai',
+      'bn': 'তাগালগ',
+      'hi': 'थाई',
+      'id': 'Thailand',
+      'pt': 'Tailandês',
+      'th': 'ไทย',
+      'tl': 'Tagalog',
+    },
+    '95jj2pwa': {
+      'en': 'Home',
+      'af': 'Tuis',
+      'bn': 'হোম',
+      'hi': 'होम',
+      'id': 'Beranda',
+      'pt': 'Início',
+      'th': 'หน้าแรก',
+      'tl': 'Home',
+    },
+  },
+  // onboardingPage
+  {
+    '93g4qy4n': {
+      'en': 'Keep it private',
+      'af': 'Hou dit privaat',
+      'bn': 'এটি গোপন রাখুন',
+      'hi': 'इसे निजी रखें',
+      'id': 'Menjaga privasi',
+      'pt': 'Mantenha privado',
+      'th': 'เก็บเป็นส่วนตัว',
+      'tl': 'Panatilihing pribado',
+    },
+    'a4vx76lc': {
+      'en': 'Next',
+      'af': 'Volgende',
+      'bn': 'পরবর্তী',
+      'hi': 'आगे बढ़ें',
+      'id': 'Berikutnya',
+      'pt': 'Avançar',
+      'th': 'ถัดไป',
+      'tl': 'Susunod',
+    },
+    'rfj4ksex': {
+      'en': 'Your Secret Space',
+      'af': 'Jou geheime spasie',
+      'bn': 'আপনার গোপন স্থান',
+      'hi': 'आपका गुप्त स्थान',
+      'id': 'Ruang Rahasia Anda',
+      'pt': 'Seu Espaço Secreto',
+      'th': 'พื้นที่ลับของคุณ',
+      'tl': 'Ang Iyong Lihim na Puwang',
+    },
+    'ix6uz6v3': {
+      'en': 'Next',
+      'af': 'Volgende',
+      'bn': 'পরবর্তী',
+      'hi': 'आगे बढ़ें',
+      'id': 'Berikutnya',
+      'pt': 'Avançar',
+      'th': 'ถัดไป',
+      'tl': 'Susunod',
+    },
+    's29kbvig': {
+      'en': 'Smart Hide Modes',
+      'af': 'Slim versteekmodusse',
+      'bn': 'স্মার্ট হাইড মোডসমূহ',
+      'hi': 'स्मार्ट हाइड मोड',
+      'id': 'Mode Sembunyi Pintar',
+      'pt': 'Modos de Ocultação Inteligente',
+      'th': 'โหมดซ่อนอัจฉริยะ',
+      'tl': 'Mga Smart Hide Mode',
+    },
+    '82pco76u': {
+      'en': 'Next',
+      'af': 'Volgende',
+      'bn': 'পরবর্তী',
+      'hi': 'आगे बढ़ें',
+      'id': 'Berikutnya',
+      'pt': 'Avançar',
+      'th': 'ถัดไป',
+      'tl': 'Susunod',
+    },
+    'r9kbrrm1': {
+      'en': 'Let\'s go!',
+      'af': 'Kom ons gaan!',
+      'bn': 'চলুন শুরু করি!',
+      'hi': 'चलो चलें!',
+      'id': 'Ayo mulai!',
+      'pt': 'Vamos lá!',
+      'th': 'ไปกันเลย!',
+      'tl': 'Tara na!',
+    },
+    'euv3quzf': {
+      'en': 'Get Started',
+      'af': 'Begin nou',
+      'bn': 'শুরু করুন',
+      'hi': 'शुरू करें',
+      'id': 'Mulai Sekarang',
+      'pt': 'Começar',
+      'th': 'เริ่มต้นใช้งาน',
+      'tl': 'Magsimula na',
+    },
+    'tkhumkpx': {
+      'en': 'Home',
+      'af': 'Tuis',
+      'bn': 'হোম',
+      'hi': 'मुख्य पृष्ठ',
+      'id': 'Beranda',
+      'pt': 'Início',
+      'th': 'หน้าแรก',
+      'tl': 'Home',
+    },
+  },
+  // HomePage
+  {
+    'trdtjtiq': {
+      'en': 'Hide Screen',
+      'af': 'Versteek Skerm',
+      'bn': 'স্ক্রিন লুকান',
+      'hi': 'स्क्रीन छुपाएं',
+      'id': 'Sembunyikan Layar',
+      'pt': 'Ocultar Tela',
+      'th': 'ซ่อนหน้าจอ',
+      'tl': 'Itago ang Screen',
+    },
+    'egexez8w': {
+      'en': 'Language Settings',
+      'af': 'Taalinstellings',
+      'bn': 'ভাষা সেটিংস',
+      'hi': 'भाषा सेटिंग्स',
+      'id': 'Pengaturan Bahasa',
+      'pt': 'Configurações de Idioma',
+      'th': 'การตั้งค่าภาษา',
+      'tl': 'Mga Setting ng Wika',
+    },
+    '2vtnoock': {
+      'en': 'Home',
+      'af': 'Tuis',
+      'bn': 'হোম',
+      'hi': 'होम',
+      'id': 'Beranda',
+      'pt': 'Início',
+      'th': 'หน้าแรก',
+      'tl': 'Home',
+    },
+  },
+  // ToDoPage
+  {
+    'qek7wrdr': {
+      'en': 'Turn On',
+      'af': 'Skakel aan',
+      'bn': 'চালু করুন',
+      'hi': 'चालू करें',
+      'id': 'Aktifkan',
+      'pt': 'Ligar',
+      'th': 'เปิด',
+      'tl': 'I-on',
+    },
+    'y1azw6sz': {
+      'en': 'Turn Off',
+      'af': 'Skakel af',
+      'bn': 'বন্ধ করুন',
+      'hi': 'बंद करें',
+      'id': 'Nonaktifkan',
+      'pt': 'Desligar',
+      'th': 'ปิด',
+      'tl': 'I-off',
+    },
+    '2zeiqdvk': {
+      'en': 'Home',
+      'af': 'Tuis',
+      'bn': 'হোম',
+      'hi': 'होम',
+      'id': 'Beranda',
+      'pt': 'Início',
+      'th': 'หน้าแรก',
+      'tl': 'Home',
+    },
+  },
+  // Miscellaneous
+  {
+    '3byo1ynk': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'tbgezjg6': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    '2p5ydfb3': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'hscta8lw': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    '61k5xf7i': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'ox10ihyy': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'lu2ydfae': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'j8d07t1t': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    '8nzct6qo': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'q5jdg3bp': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'ovfub7c7': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'nlt84yxc': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'yn6pmo6s': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'wc0hasrj': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    '24tgx6ig': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'r5en78zy': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'oznjqdm8': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'd4pi57zo': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'bv1giwhn': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'kjdss2s0': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    '3smbaib6': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'dmelcgng': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    '583pz7vb': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'ba63e424': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+    'cvatpk47': {
+      'en': '',
+      'af': '',
+      'bn': '',
+      'hi': '',
+      'id': '',
+      'pt': '',
+      'th': '',
+      'tl': '',
+    },
+  },
+].reduce((a, b) => a..addAll(b));
